@@ -2,7 +2,7 @@
 // @name         YouTube Recommendation History
 // @name:zh-CN   YouTube推荐内容回溯
 // @namespace    https://github.com/Kibidango086/YouTube-Recommendation-History/
-// @version      1.3
+// @version      1.4
 // @description  Save and review YouTube homepage recommendations to prevent losing interesting videos after an accidental refresh.
 // @description:zh-CN  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐
 // @author       Kibidang086
@@ -43,7 +43,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
             </svg>
-            往后回溯
+            往后Next
         `;
         button.id = 'youtube-forward-btn';
         applyButtonStyles(button);
@@ -57,7 +57,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
             </svg>
-            往前回溯
+            往前Prev
         `;
         button.id = 'youtube-backward-btn';
         applyButtonStyles(button);
@@ -158,7 +158,7 @@
     // 清理过期的历史记录
     function cleanupOldHistory() {
         const now = Date.now();
-        const maxAge = 24 * 60 * 60 * 1000; // 24小时
+        const maxAge = 1 * 60 * 60 * 1000; // 1小时。只是我这样写了，并不一定是1小时清理。
 
         recommendationHistory = recommendationHistory.filter(item => {
             return (now - item.timestamp) < maxAge;
@@ -320,7 +320,7 @@
             });
 
             // 限制历史记录数量
-            if (recommendationHistory.length > 20) {
+            if (recommendationHistory.length > 6) {
                 recommendationHistory.shift();
             } else {
                 currentIndex++;
@@ -403,7 +403,7 @@
                     缩略图加载失败
                 </div>
                 ${durationDisplay ? `
-                <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; font-family: monospace;">
+                <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; font-family: "Roboto", sans-serif;">
                     ${durationDisplay}
                 </div>` : ''}
             </div>
@@ -603,8 +603,8 @@
             // 更新按钮文本显示当前位置
             const backwardText = backwardBtn.querySelector('svg').nextSibling;
             const forwardText = forwardBtn.querySelector('svg').nextSibling;
-            if (backwardText) backwardText.textContent = `往前回溯 (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
-            if (forwardText) forwardText.textContent = `往后回溯 (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
+            if (backwardText) backwardText.textContent = `往前Prev (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
+            if (forwardText) forwardText.textContent = `往后Next (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
         }
     }
 
