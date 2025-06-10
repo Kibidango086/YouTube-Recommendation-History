@@ -2,15 +2,27 @@
 // @name         YouTube Recommendation History
 // @name:zh-CN   YouTube推荐内容回溯
 // @namespace    https://github.com/Kibidango086/YouTube-Recommendation-History/
-// @version      1.2
+// @version      1.3
 // @description  Save and review YouTube homepage recommendations to prevent losing interesting videos after an accidental refresh.
 // @description:zh-CN  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐
 // @author       Kibidang086
 // @license      MIT
-// @match        https://www.youtube.com/
+// @match        https://www.youtube.com/*
 // @grant        none
+// @downloadURL https://update.greasyfork.org/scripts/538958/YouTube%20Recommendation%20History.user.js
+// @updateURL https://update.greasyfork.org/scripts/538958/YouTube%20Recommendation%20History.meta.js
 // ==/UserScript==
 
+
+// ==UserScript==
+// @name         YouTube推荐内容回溯
+// @namespace    http://tampermonkey.net/
+// @version      1.1
+// @description  保存和回溯YouTube首页推荐内容，防止刷新后丢失想看的视频
+// @author       You
+// @match        https://www.youtube.com/*
+// @grant        none
+// ==/UserScript==
 
 (function() {
     'use strict';
@@ -27,7 +39,12 @@
     // 创建前进按钮
     function createForwardButton() {
         const button = document.createElement('button');
-        button.innerHTML = `往后 next`;
+        button.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
+            </svg>
+            往后回溯
+        `;
         button.id = 'youtube-forward-btn';
         applyButtonStyles(button);
         return button;
@@ -36,13 +53,17 @@
     // 创建后退按钮
     function createBackwardButton() {
         const button = document.createElement('button');
-        button.innerHTML = `往前 prev`;
+        button.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            往前回溯
+        `;
         button.id = 'youtube-backward-btn';
         applyButtonStyles(button);
         return button;
     }
 
-    // 应用按钮样式
     function applyButtonStyles(button) {
         const isDark = isDarkMode();
 
@@ -81,7 +102,7 @@
         transition: all 0.2s ease;
         font-family: "Roboto", sans-serif;
         white-space: nowrap;
-        margin: 0 3px;
+        margin: 0 4px;
     `;
 
         // 移除旧事件，避免重复绑定（可选）
@@ -137,7 +158,7 @@
     // 清理过期的历史记录
     function cleanupOldHistory() {
         const now = Date.now();
-        const maxAge = 60 * 60 * 1000; // 1小时
+        const maxAge = 24 * 60 * 60 * 1000; // 24小时
 
         recommendationHistory = recommendationHistory.filter(item => {
             return (now - item.timestamp) < maxAge;
@@ -151,7 +172,7 @@
         saveHistoryToStorage();
     }
 
-    // 获取推荐数据
+    // 获取推荐数据（修复版本）
     function getRecommendationData() {
         const videos = [];
         const videoElements = document.querySelectorAll('ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer');
@@ -299,7 +320,7 @@
             });
 
             // 限制历史记录数量
-            if (recommendationHistory.length > 10) {
+            if (recommendationHistory.length > 20) {
                 recommendationHistory.shift();
             } else {
                 currentIndex++;
@@ -329,6 +350,7 @@
         return brightness < 128; // 亮度低于128视为深色模式
     }
 
+
     // 创建自定义视频卡片
     function createVideoCard(video, isDark) {
         const card = document.createElement('div');
@@ -349,7 +371,7 @@
 
         // 提取视频ID用于缩略图
         const videoId = extractVideoId(video.url);
-        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/0.jpg` : video.thumbnail;
+        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : video.thumbnail;
 
         // 格式化视频时长显示
         const durationDisplay = video.duration || '';
@@ -381,7 +403,7 @@
                     缩略图加载失败
                 </div>
                 ${durationDisplay ? `
-                <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; font-family: "Roboto","Arial",sans-serif;">
+                <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; font-family: monospace;">
                     ${durationDisplay}
                 </div>` : ''}
             </div>
@@ -437,7 +459,7 @@
         container.style.cssText = `
             background: ${bgColor};
             padding: 20px;
-            margin: 20px 0;
+            margin: 10px 0;
             border-radius: 12px;
             box-shadow: ${isDark ? '0 2px 8px rgba(255,255,255,0.05)' : '0 2px 8px rgba(0,0,0,0.1)'};
         `;
@@ -507,7 +529,12 @@
 
                 // 添加返回按钮
                 const backButton = document.createElement('button');
-                backButton.innerHTML = `刷新推荐`;
+                backButton.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                    </svg>
+                    返回当前推荐
+                `;
                 backButton.style.cssText = `
                     display: flex;
                     align-items: center;
@@ -576,8 +603,8 @@
             // 更新按钮文本显示当前位置
             const backwardText = backwardBtn.querySelector('svg').nextSibling;
             const forwardText = forwardBtn.querySelector('svg').nextSibling;
-            if (backwardText) backwardText.textContent = `往前 prev (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
-            if (forwardText) forwardText.textContent = `往后 next (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
+            if (backwardText) backwardText.textContent = `往前回溯 (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
+            if (forwardText) forwardText.textContent = `往后回溯 (${Math.max(0, currentIndex)}/${Math.max(0, recommendationHistory.length - 1)})`;
         }
     }
 
@@ -600,7 +627,7 @@
             buttonContainer.style.cssText = `
                 display: flex;
                 align-items: center;
-                margin-left: 6px;
+                margin-left: 1px;
             `;
 
             const backwardBtn = createBackwardButton();
