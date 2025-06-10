@@ -1,12 +1,16 @@
 // ==UserScript==
-// @name         YouTube Recommendation History (YouTube推荐内容回溯)
+// @name         YouTube Recommendation History
+// @name:zh-CN   YouTube推荐内容回溯
 // @namespace    https://github.com/Kibidango086/YouTube-Recommendation-History/
-// @version      1.1
-// @description  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐（用Claude写的）
+// @version      1.2
+// @description  Save and review YouTube homepage recommendations to prevent losing interesting videos after an accidental refresh.
+// @description:zh-CN  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐
 // @author       Kibidang086
+// @license      MIT
 // @match        https://www.youtube.com/
 // @grant        none
 // ==/UserScript==
+
 
 (function() {
     'use strict';
