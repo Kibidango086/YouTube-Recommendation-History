@@ -2,7 +2,7 @@
 // @name         YouTube Recommendation History
 // @name:zh-CN   YouTube推荐内容回溯
 // @namespace    https://github.com/Kibidango086/YouTube-Recommendation-History/
-// @version      1.4
+// @version      1.5
 // @description  Save and review YouTube homepage recommendations to prevent losing interesting videos after an accidental refresh.
 // @description:zh-CN  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐
 // @author       Kibidang086
@@ -11,17 +11,6 @@
 // @grant        none
 // @downloadURL https://update.greasyfork.org/scripts/538958/YouTube%20Recommendation%20History.user.js
 // @updateURL https://update.greasyfork.org/scripts/538958/YouTube%20Recommendation%20History.meta.js
-// ==/UserScript==
-
-
-// ==UserScript==
-// @name         YouTube推荐内容回溯
-// @namespace    http://tampermonkey.net/
-// @version      1.1
-// @description  保存和回溯YouTube首页推荐内容，防止刷新后丢失想看的视频
-// @author       You
-// @match        https://www.youtube.com/*
-// @grant        none
 // ==/UserScript==
 
 (function() {
@@ -304,6 +293,7 @@
 
                 if (JSON.stringify(currentUrls) === JSON.stringify(latestUrls)) {
                     console.log('推荐内容未变化，跳过保存');
+                    // 忘了要写什么 想起来再说
                     return;
                 }
             }
@@ -334,6 +324,7 @@
     }
 
     // 检测当前主题模式
+    // 待修改
     function isDarkMode() {
         // 获取页面的主容器元素
         const el = document.querySelector('ytd-app') || document.body;
@@ -344,6 +335,7 @@
         if (!rgb || rgb.length < 3) return false;
 
         // 将 RGB 转为亮度值（YIQ公式，近似反映人眼感受）
+        // https://zh.wikipedia.org/zh-hans/YIQ
         const [r, g, b] = rgb.map(Number);
         const brightness = (r * 299 + g * 587 + b * 114) / 1000;
 
@@ -371,7 +363,7 @@
 
         // 提取视频ID用于缩略图
         const videoId = extractVideoId(video.url);
-        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : video.thumbnail;
+        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/0.jpg` : video.thumbnail;
 
         // 格式化视频时长显示
         const durationDisplay = video.duration || '';
@@ -527,37 +519,6 @@
                 const customContainer = createCustomContainer(recommendations, isDark);
                 targetContainer.appendChild(customContainer);
 
-                // 添加返回按钮
-                const backButton = document.createElement('button');
-                backButton.innerHTML = `
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
-                    </svg>
-                    返回当前推荐
-                `;
-                backButton.style.cssText = `
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    background: ${isDark ? '#272727' : '#f1f1f1'};
-                    border: 1px solid ${isDark ? '#404040' : '#d3d3d3'};
-                    border-radius: 18px;
-                    padding: 12px 20px;
-                    font-size: 14px;
-                    font-weight: 500;
-                    color: ${isDark ? '#f1f1f1' : '#0f0f0f'};
-                    cursor: pointer;
-                    transition: all 0.2s ease;
-                    font-family: "Roboto", sans-serif;
-                    margin: 20px auto;
-                    display: block;
-                `;
-
-                backButton.addEventListener('click', () => {
-                    location.reload();
-                });
-
-                targetContainer.appendChild(backButton);
 
                 currentIndex = index;
                 saveHistoryToStorage();
@@ -647,8 +608,11 @@
             });
 
             buttonContainer.appendChild(backwardBtn);
+
             buttonContainer.appendChild(forwardBtn);
+
             targetElement.appendChild(buttonContainer);
+
 
             updateButtonStates();
         }
@@ -696,6 +660,8 @@
             if (window.location.href !== currentUrl) {
                 currentUrl = window.location.href;
 
+
+
                 // 如果是首页，添加按钮并保存推荐内容
                 if (window.location.pathname === '/' || window.location.pathname === '') {
                     setTimeout(() => {
@@ -719,8 +685,10 @@
         // 加载历史记录
         loadHistoryFromStorage();
 
+
         // 清理过期记录
         cleanupOldHistory();
+
 
         // 等待页面加载完成
         if (document.readyState === 'loading') {
