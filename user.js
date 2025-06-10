@@ -2,7 +2,7 @@
 // @name         YouTube Recommendation History
 // @name:zh-CN   YouTube推荐内容回溯
 // @namespace    https://github.com/Kibidango086/YouTube-Recommendation-History/
-// @version      1.5
+// @version      1.6
 // @description  Save and review YouTube homepage recommendations to prevent losing interesting videos after an accidental refresh.
 // @description:zh-CN  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐
 // @author       Kibidang086
@@ -434,7 +434,6 @@
 
         return card;
     }
-
     // 提取YouTube视频ID
     function extractVideoId(url) {
         if (!url) return null;
@@ -442,7 +441,6 @@
         const match = url.match(regex);
         return match ? match[1] : null;
     }
-
     // 创建自定义容器
     function createCustomContainer(recommendations, isDark) {
         const container = document.createElement('div');
@@ -455,7 +453,6 @@
             border-radius: 12px;
             box-shadow: ${isDark ? '0 2px 8px rgba(255,255,255,0.05)' : '0 2px 8px rgba(0,0,0,0.1)'};
         `;
-
         // 添加标题
         const title = document.createElement('div');
         title.style.cssText = `
@@ -519,7 +516,6 @@
                 const customContainer = createCustomContainer(recommendations, isDark);
                 targetContainer.appendChild(customContainer);
 
-
                 currentIndex = index;
                 saveHistoryToStorage();
                 updateButtonStates();
@@ -552,7 +548,6 @@
                 backwardBtn.style.opacity = '1';
                 backwardBtn.style.cursor = 'pointer';
             }
-
             if (forwardBtn.disabled) {
                 forwardBtn.style.opacity = '0.5';
                 forwardBtn.style.cursor = 'not-allowed';
@@ -571,58 +566,72 @@
 
     // 添加按钮到页面
     function addButtonsToPage() {
-        // 检查是否在首页
-        if (!window.location.pathname.includes('/') || window.location.pathname.length > 1) {
-            return;
-        }
-
-        // 检查按钮是否已存在
         if (document.getElementById('youtube-backward-btn')) {
             return;
         }
-
-        // 寻找合适的位置插入按钮
         const targetElement = document.querySelector('ytd-masthead #end, #masthead #buttons');
         if (targetElement) {
             const buttonContainer = document.createElement('div');
             buttonContainer.style.cssText = `
-                display: flex;
-                align-items: center;
-                margin-left: 1px;
-            `;
-
+            display: flex;
+            align-items: center;
+            margin-left: 1px;
+            width: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: width 1.2s ease, opacity 1.2s ease;
+        `;
             const backwardBtn = createBackwardButton();
             const forwardBtn = createForwardButton();
-
-            // 添加点击事件
             backwardBtn.addEventListener('click', () => {
                 if (currentIndex > 0) {
                     restoreRecommendations(currentIndex - 1);
                 }
             });
-
             forwardBtn.addEventListener('click', () => {
                 if (currentIndex < recommendationHistory.length - 1) {
                     restoreRecommendations(currentIndex + 1);
                 }
             });
-
             buttonContainer.appendChild(backwardBtn);
-
             buttonContainer.appendChild(forwardBtn);
-
             targetElement.appendChild(buttonContainer);
-
-
+            buttonContainer.offsetWidth;
+            buttonContainer.style.width = 'auto'; // 先设为auto，会自动撑开
+            buttonContainer.style.opacity = '1';
             updateButtonStates();
         }
     }
 
+
+    // 删除按钮并添加动画
+    function removeButtonsFromPage() {
+        const buttonContainer = document.querySelector('#youtube-backward-btn')?.parentElement;
+        if (!buttonContainer) return;
+        // 获取当前宽度，确保是数值且有单位
+        const currentWidth = buttonContainer.offsetWidth + 'px';
+        // 先设置宽度为当前宽度（防止宽度是auto），透明度为1，overflow隐藏
+        buttonContainer.style.width = currentWidth;
+        buttonContainer.style.opacity = '1';
+        buttonContainer.style.overflow = 'hidden';
+        // 触发浏览器渲染，使初始样式生效
+        buttonContainer.offsetWidth; // 访问触发回流
+        // 设置过渡效果
+        buttonContainer.style.transition = 'width 1.2s ease, opacity 1.2s ease';
+        // 设置目标样式：宽度0，透明度0
+        buttonContainer.style.width = '0';
+        buttonContainer.style.opacity = '0';
+        // 动画结束后移除元素
+        setTimeout(() => {
+            if (buttonContainer && buttonContainer.parentElement) {
+                buttonContainer.parentElement.removeChild(buttonContainer);
+            }
+        }, 1200);
+    }
     // 监听页面变化
     function observePageChanges() {
         const observer = new MutationObserver((mutations) => {
             let shouldSave = false;
-
             mutations.forEach((mutation) => {
                 if (mutation.type === 'childList') {
                     // 检查是否有新的推荐内容加载
@@ -636,14 +645,12 @@
                     }
                 }
             });
-
             if (shouldSave && !isRestoring) {
                 setTimeout(() => {
                     saveCurrentRecommendations();
                 }, 1000);
             }
         });
-
         // 开始观察
         const targetNode = document.querySelector('ytd-app') || document.body;
         observer.observe(targetNode, {
@@ -655,13 +662,9 @@
     // 监听URL变化
     function observeUrlChanges() {
         let currentUrl = window.location.href;
-
         const urlObserver = new MutationObserver(() => {
             if (window.location.href !== currentUrl) {
                 currentUrl = window.location.href;
-
-
-
                 // 如果是首页，添加按钮并保存推荐内容
                 if (window.location.pathname === '/' || window.location.pathname === '') {
                     setTimeout(() => {
@@ -669,9 +672,11 @@
                         saveCurrentRecommendations();
                     }, 2000);
                 }
+                else{
+                    removeButtonsFromPage()
+                }
             }
         });
-
         urlObserver.observe(document.body, {
             childList: true,
             subtree: true
@@ -681,15 +686,10 @@
     // 初始化
     function init() {
         console.log('YouTube推荐内容回溯脚本已启动');
-
         // 加载历史记录
         loadHistoryFromStorage();
-
-
         // 清理过期记录
         cleanupOldHistory();
-
-
         // 等待页面加载完成
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
@@ -697,7 +697,6 @@
             });
             return;
         }
-
         // 如果在首页，初始化功能
         if (window.location.pathname === '/' || window.location.pathname === '') {
             setTimeout(() => {
@@ -711,11 +710,12 @@
                 observePageChanges();
             }, 2000);
         }
-
+        else{
+            removeButtonsFromPage()
+        }
         // 监听URL变化
         observeUrlChanges();
     }
-
     // 启动脚本
     init();
 })();
