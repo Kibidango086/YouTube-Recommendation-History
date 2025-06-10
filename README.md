@@ -1,5 +1,7 @@
 # YouTube Recommendation History (YouTube推荐内容回溯)
 
+![](https://cdn.jsdelivr.net/gh/Kibidango086/picx-images-hosting@master/20250611/图片.361tpobkpk.png)
+
 ## 📝 Description | 简介
 
 **English:**  
