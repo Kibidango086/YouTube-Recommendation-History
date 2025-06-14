@@ -2,7 +2,7 @@
 // @name         YouTube Recommendation History
 // @name:zh-CN   YouTube推荐内容回溯
 // @namespace    https://github.com/Kibidango086/YouTube-Recommendation-History/
-// @version      1.6
+// @version      1.7
 // @description  Save and review YouTube homepage recommendations to prevent losing interesting videos after an accidental refresh.
 // @description:zh-CN  保存和回溯YouTube首页推荐内容，防止误点刷新后丢失想看的视频推荐
 // @author       Kibidang086
@@ -682,6 +682,17 @@
             subtree: true
         });
     }
+    function setupYouTubeLogoClickHandler() {
+        document.addEventListener('click', function (e) {
+            // 检查点击的元素是否是 YouTube 图标或其父元素
+            const logo = e.target.closest('a#logo');
+
+            if (logo) {
+                saveCurrentRecommendations();
+            }
+        });
+    }
+
 
     // 初始化
     function init() {
