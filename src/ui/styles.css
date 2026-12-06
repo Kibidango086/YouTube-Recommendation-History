@@ -1,0 +1,365 @@
+/*
+ * The strip is slotted into the free space between YouTube's search box and the
+ * account cluster. The top/right offsets are measured at mount and on resize;
+ * there is no hardcoded offset, which is what previously overlapped the
+ * "create" button.
+ *
+ * Every dimension below mirrors YouTube's own chip: 32px tall, 16px radius,
+ * 12px side padding, 14px/500 Roboto, badge-chip background token.
+ */
+.ytrec-bar {
+  /* Placed inline in the masthead row by default; `top` is measured. */
+  position: static;
+  margin-inline-end: 8px;
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--ytrec-font);
+  color: var(--ytrec-text);
+  -webkit-font-smoothing: antialiased;
+}
+.ytrec-bar[hidden] { display: none; }
+
+/* Fallback when the account cluster cannot be found: float over the header. */
+.ytrec-bar[data-placement="masthead"] {
+  position: fixed;
+  right: 16px;
+  margin-inline-end: 0;
+}
+
+.ytrec-bar__list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Collapsed by default, so the strip never pushes the search box. */
+  max-width: 0;
+  opacity: 0;
+  transition: max-width 200ms cubic-bezier(.2,0,0,1), opacity 140ms ease;
+}
+.ytrec-bar:hover .ytrec-bar__list,
+.ytrec-bar:focus-within .ytrec-bar__list {
+  max-width: min(46vw, 520px);
+  opacity: 1;
+}
+.ytrec-bar__list::-webkit-scrollbar { display: none; }
+
+.ytrec-bar__empty {
+  font-size: 12px;
+  line-height: 32px;
+  color: var(--ytrec-text-secondary);
+  white-space: nowrap;
+  padding-inline: 4px;
+}
+
+.ytrec-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--ytrec-chip-bg);
+  color: var(--ytrec-chip-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+.ytrec-chip:hover { background: var(--ytrec-chip-bg-hover); }
+.ytrec-chip:focus-visible { outline: 2px solid var(--ytrec-accent); outline-offset: 2px; }
+.ytrec-chip[disabled] { opacity: .45; cursor: default; pointer-events: none; }
+
+.ytrec-chip--live { min-width: 58px; padding: 0 14px; }
+.ytrec-chip--snap {
+  min-width: 52px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selected state uses YouTube's inverted chip treatment. */
+.ytrec-chip--active,
+.ytrec-chip--active:hover {
+  background: var(--ytrec-text);
+  color: var(--ytrec-bg);
+}
+
+.ytrec-chip--icon { padding: 0; width: 32px; }
+.ytrec-chip--icon svg { width: 24px; height: 24px; display: block; }
+
+/* ---------- overlay ---------- */
+
+.ytrec-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: column;
+  background: var(--ytrec-bg);
+  color: var(--ytrec-text);
+  font-family: var(--ytrec-font);
+  animation: ytrec-fade 140ms ease;
+}
+.ytrec-overlay[hidden] { display: none; }
+
+@keyframes ytrec-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.ytrec-overlay__shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ytrec-overlay__header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--ytrec-bg);
+  border-bottom: 1px solid var(--ytrec-border);
+  flex: none;
+}
+
+.ytrec-overlay__heading { min-width: 0; }
+.ytrec-overlay__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ytrec-overlay__count {
+  font-size: 12px;
+  color: var(--ytrec-text-secondary);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ytrec-overlay__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+.ytrec-overlay__pill {
+  all: unset;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: var(--ytrec-chip-bg);
+  color: var(--ytrec-chip-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ytrec-overlay__pill:hover { background: var(--ytrec-chip-bg-hover); }
+
+.ytrec-overlay__icon {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ytrec-text);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.ytrec-overlay__icon:hover { background: var(--ytrec-chip-bg); }
+.ytrec-overlay__icon:focus-visible { outline: 2px solid var(--ytrec-accent); outline-offset: 2px; }
+.ytrec-overlay__icon[disabled] { opacity: .35; cursor: default; background: none; }
+.ytrec-overlay__icon svg { width: 24px; height: 24px; display: block; }
+.ytrec-overlay__pill--danger:hover { background: rgba(255, 74, 74, .18); color: #ff4a4a; }
+
+.ytrec-overlay__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+}
+
+/* ---------- grid + cards ---------- */
+
+.ytrec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--ytrec-min-column), 1fr));
+  gap: 40px var(--ytrec-gap);
+  align-items: start;
+}
+
+.ytrec-card { min-width: 0; }
+.ytrec-card__link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--ytrec-thumb-radius);
+}
+.ytrec-card__link:focus-visible { outline: 2px solid var(--ytrec-accent); outline-offset: 4px; }
+
+.ytrec-card__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ytrec-thumb-radius);
+  overflow: hidden;
+  background: var(--ytrec-chip-bg);
+}
+.ytrec-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 160ms ease;
+}
+.ytrec-card:hover .ytrec-card__image { transform: scale(1.02); }
+
+.ytrec-card__badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--ytrec-badge-bg);
+  color: #fff;
+  font-size: var(--ytrec-badge-size);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .2px;
+  font-variant-numeric: tabular-nums;
+}
+.ytrec-card__badge--live {
+  right: auto;
+  left: 8px;
+  background: #cc0000;
+  text-transform: uppercase;
+}
+
+.ytrec-card__meta { padding-top: 12px; }
+
+.ytrec-card__title {
+  margin: 0;
+  font-size: var(--ytrec-title-size);
+  font-weight: var(--ytrec-title-weight);
+  line-height: var(--ytrec-title-line);
+  color: var(--ytrec-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.ytrec-card__channel {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ytrec-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytrec-card__sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ytrec-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- settings ---------- */
+
+.ytrec-settings {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .5);
+  font-family: var(--ytrec-font);
+}
+.ytrec-settings[hidden] { display: none; }
+
+.ytrec-settings__panel {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  background: var(--ytrec-bg);
+  color: var(--ytrec-text);
+  border: 1px solid var(--ytrec-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+}
+
+.ytrec-settings__title { font-size: 18px; font-weight: 600; margin: 0 0 16px; }
+
+.ytrec-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ytrec-border);
+  font-size: 14px;
+}
+.ytrec-settings__row:last-of-type { border-bottom: none; }
+.ytrec-settings__label { display: flex; flex-direction: column; gap: 2px; }
+.ytrec-settings__hint { font-size: 12px; color: var(--ytrec-text-secondary); }
+.ytrec-settings__row input[type="number"] {
+  width: 76px;
+  padding: 6px 8px;
+  border: 1px solid var(--ytrec-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ytrec-text);
+  font-family: inherit;
+  font-size: 14px;
+}
+.ytrec-settings__row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ytrec-accent); }
+
+.ytrec-settings__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+.ytrec-settings__btn {
+  all: unset;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--ytrec-chip-bg);
+  color: var(--ytrec-text);
+}
+.ytrec-settings__btn:hover { background: var(--ytrec-chip-bg-hover); }
+.ytrec-settings__btn--primary { background: var(--ytrec-text); color: var(--ytrec-bg); }
+.ytrec-settings__btn--danger { color: #ff4a4a; }
+
+/* Keep YouTube's scrollbar from fighting the overlay */
+html.ytrec-overlay-open { overflow: hidden; }
+
+@media (max-width: 1000px) {
+  .ytrec-bar:hover .ytrec-bar__list { max-width: 34vw; }
+  .ytrec-overlay__header { padding: 10px 12px; }
+  .ytrec-overlay__body { padding: 12px; }
+  .ytrec-grid { gap: 24px 12px; }
+}

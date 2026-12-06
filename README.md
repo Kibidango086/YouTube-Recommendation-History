@@ -1,49 +1,64 @@
-# YouTube Recommendation History (YouTube推荐内容回溯)
+# YouTube Recommendation History
 
-![](https://cdn.jsdelivr.net/gh/Kibidango086/picx-images-hosting@master/20250611/图片.361tpobkpk.png)
+保存 YouTube **首页推荐**的快照，随时回溯。刷新、误点、手滑关掉标签页之后，
+还能找回刚才那批想看的视频。
 
-## 📝 Description | 简介
+## 装
 
-**English:**  
-This userscript saves and lets you review the YouTube homepage recommended videos. It helps you avoid losing interesting suggestions if you accidentally refresh the page.  
-*Originally written with Claude.*
+```bash
+npm install
+npm run build      # → dist/youtube-recommendation-history.user.js
+```
 
-**中文：**  
-这个油猴脚本用于保存并回溯 YouTube 首页的推荐内容，防止因为误点刷新而丢失那些你本想点开的好视频。  
-*使用 Claude 协助编写。*
+把 `dist/youtube-recommendation-history.user.js` 拖进 Tampermonkey，或打开它点安装。
 
----
+## 用
 
-## 🔧 Features | 功能特性
+打开 YouTube 首页，右上角会出现一条细长的控制条：
 
-- Automatically records YouTube homepage recommendations.
-- Allows you to go back and view previous recommendations.
-- Dark mode support.
-- No data collection or external requests.
+- **Live** — 回到真实推荐流（其实你一直没离开过，快照只是一个覆盖层）
+- **时间点** — 点任意一个，回溯到那一刻的推荐
+- **相机图标** — 手动存一份当前推荐
+- **齿轮** — 每个信息流保留几份、保留几天、每个快照抓多少张卡
 
-- 自动记录 YouTube 首页推荐内容  
-- 可回溯并查看过去的推荐视频  
-- 深色模式适配 
-- 不收集任何数据，无外部请求
+键盘：`←` `→` 在快照之间切换，`Esc` 关闭。
 
----
 
-## 📓 Notes | 注意事项
+## 开发
 
-- By default, only the **latest 5 records** of homepage recommendations are kept.  
-  You can modify the line `recommendationHistory.length > 6` to change this limit.  
-  However, setting the number too high may not work reliably.
+```bash
+npm test           # 单元测试（夹具是从真实页面抓的标记）
+npm run typecheck
+npm run dev        # 监听构建
+node tools/e2e.mjs # 用真实 Chrome 打真实 YouTube 页做端到端验证
+```
 
-- The history is **automatically cleared after 1 hour** by default.  
-  You can change the line `const maxAge = 1 * 60 * 60 * 1000` to adjust the time limit.  
-  Note: The actual expiration behavior may also be influenced by other browser or YouTube mechanisms,  
-  so the interval might not be strictly one hour.
+`tools/e2e.mjs` 会注入构建产物并在真站上检查 12 项，包括
+「关掉覆盖层之后 YouTube 自己的卡片数量没变」——这是 1.x 出问题的根因，
+现在是一条会被自动发现的断言。
 
-- 默认仅保留最近 **5 条** 首页推荐记录。  
-  你可以通过修改 `recommendationHistory.length > 6` 以自定义上限。  
-  但如果设置的数字太大，可能无法生效。
+## 结构
 
-- 历史记录默认在 **1 小时后自动清理**。  
-  你可以通过修改 `const maxAge = 1 * 60 * 60 * 1000` 以自定义清理时间。  
-  注意：实际的过期机制可能还受到浏览器或 YouTube 自身的影响，  
-  因此不一定严格是 1 小时。
+```
+src/
+  types.ts              数据模型
+  core/
+    video.ts            视频 id、URL 归一化、相似度
+    snapshot.ts         「这次该不该存」的决策 —— 核心逻辑
+    store.ts            IndexedDB、设置、1.x 数据迁移
+  content/
+    extract.ts          所有 YouTube DOM 知识只在这一个文件
+    surface.ts          路由 → 信息流标识
+  ui/
+    bar.ts              顶部控制条
+    overlay.ts          快照覆盖层
+    card.ts             卡片
+    settingsPanel.ts    设置
+    tokens.ts           从真实页面量取设计令牌
+    styles.ts           样式（全部由令牌驱动）
+  app.ts                控制器：抽取 → 决策 → 存储 → 渲染
+```
+
+## License
+
+MIT

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.alma-snapshots
+*.log
+.DS_Store
+coverage/
+bun.lock
